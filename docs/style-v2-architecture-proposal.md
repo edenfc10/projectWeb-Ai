@@ -1,12 +1,12 @@
 # Style Advisor V2: baseline and architecture proposal
 
-Status: DRAFT for product review. Source: `main` at `e2b462571ba80b2ef2779c39876f66de129c9854` (2026-12-20). Work branch: `development/style-v2`.
+Status: DRAFT architecture, with product direction confirmed on 2026-12-20. Source: `main` at `e2b462571ba80b2ef2779c39876f66de129c9854`. Work branch: `development/style-v2`.
 
 ## Product boundary
 
 Fit For You in this repository is an AI-assisted clothing/style advisor. The separate `Fit-For-You` training-coach repository is a different product. Keep this repository's current screens and assets as reference while the replacement is built incrementally.
 
-The verified working *intent* is: choose preferences, receive a personal outfit recommendation, explore shopping search links, sign in, and revisit saved recommendations. The owner is considering a combined styling advisor and shop. Treat these as two connected product tracks with a shared identity and design system. The presence of a shop, cart, payment badges, and checkout button does not establish a working commerce business; do not promise checkout, shipping, payment, or inventory until those operations exist.
+The verified working *intent* is: choose preferences, receive a personal outfit recommendation, and explore products at other stores. The owner confirmed outbound retailer discovery as the relevant shopping path. The presence of a shop, cart, payment badges, and checkout button does not establish a working commerce business; do not promise checkout, shipping, payment, or inventory.
 
 ## Evidence from the current repository
 
@@ -23,15 +23,15 @@ The verified working *intent* is: choose preferences, receive a personal outfit 
 
 **Style advisor, first useful release:** a bilingual Hebrew/English, mobile-first preference form; a typed outfit recommendation (pieces, rationale, optional styling advice, and product/search references); and saved recommendations with explicit privacy controls. The model returns validated data, not HTML.
 
-**Shopping, staged alongside the advisor:** begin with a trustworthy product discovery/catalog experience only when product data, imagery, availability, and merchant/source information are real. Recommendations can link to relevant catalog items when present and to clearly labeled external retailer searches otherwise. Wishlist or shopping list is a possible first shopping interaction. An actual cart/order/checkout flow is a later milestone contingent on who sells the products, stock/pricing authority, payment provider, fulfillment, returns, and customer support. Remove or clearly label current template checkout/payment claims until they are real.
+**Shopping discovery alongside the advisor:** link outfit pieces to clearly labeled external retailer searches. A real product feed may be added only when product data, imagery and merchant/source information are verifiable. A wishlist or shopping list may help users, but an in-site cart, order or checkout is not part of this product direction. Remove or clearly label current template checkout/payment claims.
 
-Both tracks share a coherent visual system, accessible controls, responsive layouts, and a stable user identity. The shopping milestone remains a proposal because the owner said both tracks are possible, not that a merchant operation has been committed.
+Both tracks share a coherent visual system, accessible controls and responsive layouts. User identity is optional until the saved-look flow is defined.
 
 ## Proposed architecture (decision record pending product scope)
 
-- **Web:** React + TypeScript with a shared design system, Tailwind, and typed form validation. Keep Vite + React Router as the lightweight option for a mostly interactive advisor. Evaluate Next.js if public catalog/editorial pages and search indexing become central to the combined product. Choose the framework after the catalog scope is defined; no rewrite is committed by this draft.
+- **Web:** Next.js 16 App Router + React 19 + TypeScript + Tailwind, implemented in `apps/web`. This supports public pages and the interactive advisor in one application. The old site remains available in `img/` during the migration.
 - **API:** a small typed backend with `POST /v1/recommendations`; validate request size and schema, verify Firebase ID tokens when identity is required, enforce per-user/IP limits, and return a stable response contract. Keep provider keys server-side. Select Node or Workers runtime only after validating deploy compatibility, including Firebase token verification.
-- **Data:** keep Firebase Auth/Firestore during the first migration so existing user identities and saved data can be preserved. Define one canonical user path, ownership rules, a migration/read strategy for legacy paths, and a small repository interface. For shopping, model `Product`, `Offer`, `CatalogItem` and `Merchant` separately from AI-generated style suggestions. If a real store is approved, define server-authoritative stock, prices, carts and orders with transactional guarantees; do not treat localStorage or AI text as the source of truth. Do not silently rewrite production user data.
+- **Data:** evaluate existing Firebase Auth/Firestore before migrating user identities or saved recommendations. Define one canonical user path, ownership rules and a migration/read strategy for legacy paths. If product feeds are added, distinguish merchant-owned offers from AI-generated style suggestions. Never treat localStorage or AI text as authoritative price or stock. Do not silently rewrite production user data.
 - **AI:** define a provider interface (`generateRecommendation(input) -> structuredRecommendation`) with adapters for the current Gemini account, local Ollama development, and an optional hosted free-tier provider. Pin an available model after checking account-specific limits. Use a hard per-request token/output bound, rate limiting, a daily usage ceiling, timeouts, and friendly failure states. Never enable billing or paid-plan upgrades automatically.
 - **Security:** treat model output as untrusted data, do not render arbitrary HTML, validate links/fields and Firebase authorization, and keep browser/public configuration separate from secrets. Verify Firestore rules with emulator tests before shipping.
 - **Quality:** add a reproducible dependency manifest and lockfile, lint/typecheck, unit tests for schema and link mapping, an integration test with a fake AI provider, and one browser journey from form to saved result. CI checks on pull requests.
@@ -53,13 +53,13 @@ Primary references checked on 2026-12-20:
 1. **Baseline:** document the current screens, identify real features versus template commerce copy, and make the legacy app installable for reproducible comparison. Keep `main` untouched.
 2. **Product contract:** settle guest access, necessary personal inputs, target audience, whether the shop is a merchant or discovery catalog, and what recommendation/history data is stored.
 3. **Advisor vertical slice:** implement one typed, mobile-first flow (form -> server-side AI adapter -> structured result -> optional save). Use a fake adapter in CI and one verified free provider in development.
-4. **Shopping discovery slice:** introduce verified catalog data and connect recommendations to product detail or clearly labeled external search links. Remove misleading checkout/payment affordances until implemented.
-5. **Commerce gate:** only if real transactions are desired, define merchant ownership, stock/pricing authority, payment integration, fulfillment and returns, then implement and test checkout and orders with a payment provider. This milestone is not implied by the current cart page.
+4. **Shopping discovery slice:** connect recommendations to clearly labeled external search links. Introduce a product feed only if its source and usage rights are verified. Remove misleading checkout/payment affordances.
+5. **Commerce boundary:** do not implement local orders or payments under the current outbound retailer model.
 6. **Migration and release:** preserve Firebase identities and data; migrate or read legacy recommendation paths explicitly; deploy a zero-charge preview, test the actual provider within a bounded quota, verify auth/rules/accessibility, and plan production rollout.
 
 ## Decisions to make with the owner
 
-- For shopping, should the first milestone be curated product discovery with outbound links, or is there already owned inventory and an identified merchant for real orders?
+- Which external retailers or markets should the first discovery links target, and is any affiliate relationship planned?
 - Should guests receive recommendations, or must every user sign in?
 - Should the first release preserve the existing Firebase user base and recommendations?
 - Is a publicly accessible free-tier preview sufficient initially, and should the service stop when a free quota is exhausted?

@@ -1,5 +1,24 @@
 # Fit For You - אתר סטייל אישי מבוסס AI
 
+## Style V2 (active development)
+
+The new site lives in [`apps/web`](apps/web) on `development/style-v2`. It uses Next.js 16, React 19, TypeScript, and Tailwind CSS. The existing site in `img/` is preserved as a migration reference. The new discovery form currently generates search ideas and outbound retailer links; it does **not** call an AI model, retrieve products, sell goods, or process payments yet.
+
+To work in VS Code on macOS, open the repository root, then run:
+
+```bash
+cd apps/web
+nvm use  # or activate Node 24 using your preferred version manager
+npm ci
+npm run dev
+```
+
+Open http://localhost:3000. Run `npm run lint`, `npm run typecheck`, and `npm run build` before opening a pull request. No API key, Firebase account, paid service, or hosted deployment is needed for this first stage.
+
+See [the implementation plan](docs/style-v2-implementation-plan.md) and [architecture proposal](docs/style-v2-architecture-proposal.md). Commands below describe the legacy site.
+
+---
+
 אפליקציית אינטרנט להמלצות סטייל אישיות המשתמשת בבינה מלאכותית של Google Gemini. האפליקציה מספקת המלצות לבוש מותאמות אישית על סמך פרמטרים כמו מין, גיל, גובה, סגנון מועדף, סוג אירוע ומזג אוויר.
 
 ## 🎯 תכונות עיקריות
