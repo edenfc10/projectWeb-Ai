@@ -12,6 +12,7 @@ The root page is `/`; `/discover` is a working deterministic search helper that 
 
 ```bash
 npm run lint
+npm run format:check
 npm run typecheck
 npm run build
 ```

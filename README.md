@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. Run `npm run lint`, `npm run typecheck`, and `npm run build` before opening a pull request. No API key, Firebase account, paid service, or hosted deployment is needed for this first stage.
+Open http://localhost:3000. Run `npm run lint`, `npm run format:check`, `npm run typecheck`, and `npm run build` before opening a pull request. No API key, Firebase account, paid service, or hosted deployment is needed for this first stage.
 
 See [the implementation plan](docs/style-v2-implementation-plan.md) and [architecture proposal](docs/style-v2-architecture-proposal.md). Commands below describe the legacy site.
 
